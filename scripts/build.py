@@ -128,6 +128,7 @@ def read_metrics(content):
 
 
 def build(content, modified, output):
+    from trends import publish
     months, series, unavailable = read_metrics(content)
     if len(months) < 6 or not any(any(v is not None for v in row["values"]) for row in series):
         raise ValueError("The report has no usable monthly numeric series.")
@@ -149,6 +150,7 @@ def build(content, modified, output):
         asset.mkdir()
         payload = {"version": 1, "months": months, "series": series, "sourceUpdated": modified,
                    "built": datetime.now(timezone.utc).isoformat(), "source": SOURCE, "catalog": CATALOG, "unavailable": unavailable}
+        publish(stage, payload)
         (asset / "pulse.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)

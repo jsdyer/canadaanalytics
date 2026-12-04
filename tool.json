@@ -1,13 +1,19 @@
 {
   "id": "canadaanalytics",
   "title": "Canada.ca Pulse",
-  "description": "Explore recent patterns in federal government website usage.",
+  "description": "Explore Canada.ca traffic trends, compare Linux and other operating systems, and rank changes in referrals, locations and page views.",
   "category": "explorers",
   "tags": [
     "government",
     "canada",
     "traffic",
-    "analytics"
+    "analytics",
+    "Linux",
+    "operating systems",
+    "referrals",
+    "website usage",
+    "devices",
+    "ChatGPT"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/canadaanalytics/",
@@ -17,6 +23,59 @@
   "data_info": {
     "mode": "snapshot",
     "detail": "Employment and Social Development Canada publishes monthly measures of Canada.ca usage and services.",
-    "cadence": "Daily"
-  }
+    "cadence": "Daily",
+    "probes": [
+      {
+        "url": "https://coolcode.ca/canadaanalytics/data/pulse.json",
+        "path": [
+          "built"
+        ],
+        "label": "Snapshot generated",
+        "count_at": {
+          "path": [
+            "series"
+          ],
+          "unit": "metric series",
+          "measure": "length"
+        }
+      },
+      {
+        "url": "https://coolcode.ca/canadaanalytics/data/pulse.json",
+        "path": [
+          "sourceUpdated"
+        ],
+        "label": "Source updated"
+      },
+      {
+        "url": "https://coolcode.ca/canadaanalytics/data/pulse.json",
+        "path": [
+          "months",
+          0
+        ],
+        "label": "Reporting months",
+        "end_path": [
+          "months",
+          -1
+        ]
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "trends/",
+    "title": "Monthly Canada.ca traffic trends and full-year comparisons"
+  },
+  "use_cases": [
+    {
+      "path": "trends/linux/",
+      "title": "How did GNU/Linux visits change compared with overall Canada.ca traffic?"
+    },
+    {
+      "path": "trends/chatgpt/",
+      "title": "How many Canada.ca visits came from chatgpt.com?"
+    },
+    {
+      "path": "trends/mobile/",
+      "title": "How do mobile and desktop visits compare?"
+    }
+  ]
 }

@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Track monthly Canada.ca website usage and compare published metrics.">
-  <title>Government of Canada Website Traffic · CoolCode</title>
+  <meta name="description" content="Explore Canada.ca traffic by operating system, device, referral and location. Compare monthly changes, see Linux trends and download government website statistics.">
+  <title>Canada.ca Pulse · Government website traffic trends</title>
+  <meta property="og:title" content="Canada.ca Pulse · Government website traffic trends">
+  <meta property="og:description" content="See how Canada.ca visits, operating systems, devices and referrals changed over time.">
+  <meta property="og:url" content="https://coolcode.ca/canadaanalytics/">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -17,10 +20,12 @@
     <div class="intro"><p class="kicker">CANADA.CA PULSE</p><h1>Canada.ca website traffic</h1><p><!-- visits-finding -->Compare monthly visits, page views and other published measures.</p></div>
   </div></header>
   <main class="wrap">
+    <!-- highlights -->
     <p id="load-state" role="status" aria-live="polite">Loading the official CSV snapshot…</p>
     <div id="workspace" hidden>
       <section class="panel chart-panel" aria-labelledby="chart-title">
         <div class="toolbar"><div><h2 id="chart-title">Compare trends</h2><p class="description">Choose a measure, then select a month on the chart to read its value. Add a second measure to compare trends.</p></div><button id="export" type="button">Download comparison CSV</button></div>
+        <p id="link-warning" role="status"></p>
         <div class="controls">
           <label>Primary metric <select id="first"></select></label>
           <label>Compare with <select id="second"><option value="">No comparison</option></select></label>
@@ -29,6 +34,8 @@
         </div>
         <label class="inline"><input type="checkbox" id="index"> Index each metric to its first positive value (100)</label>
         <p id="range-note" class="description" role="status"></p>
+        <div id="summary"></div>
+        <p><a id="permalink">Link to this comparison</a> · Dates and metrics travel with the link. Your event markers stay in this browser.</p>
         <div class="graphic"><svg id="plot" viewBox="0 0 800 310" role="img" aria-label="Monthly metric chart"></svg></div>
         <div id="legend" class="chips"></div>
         <input id="cursor" aria-label="Choose a month to inspect" type="range" min="0" value="0">
@@ -40,6 +47,17 @@
       <div><strong id="months">—</strong><span>Months in snapshot</span></div>
       <div><strong id="series">—</strong><span>Published metric rows</span></div>
     </section>
+      <section class="panel" id="changes">
+        <h2>Which numbers moved the most?</h2>
+        <p>Pick a group, then open any row to see the months behind the change. Small starting values can produce large percentages. Ranked groups include only rows in the current report.</p>
+        <div class="controls">
+          <label>Report group<select id="group"></select></label>
+          <label>End month<select id="end"></select></label>
+          <label>Compare with<select id="lag"><option value="12">Same month last year</option><option value="1">Previous month</option></select></label>
+          <label>Show first<select id="sort"><option value="gain">Largest increase</option><option value="loss">Largest decrease</option><option value="rise">Largest % rise</option><option value="fall">Largest % fall</option><option value="value">Highest end value</option></select></label>
+        </div>
+        <p id="coverage" role="status"></p><div class="table" id="ranking"></div>
+      </section>
       <div class="columns">
         <section class="panel catalogue" aria-labelledby="catalogue-title"><h2 id="catalogue-title">Explore a metric</h2><label for="filter">Find metrics by report label</label><input id="filter" type="search" placeholder="Try visits, devices or search"><p id="filter-count" role="status" class="description"></p><ul id="catalogue"></ul></section>
         <aside class="right">

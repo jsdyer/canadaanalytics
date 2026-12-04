@@ -141,6 +141,102 @@ function table() {
   ui.table.replaceChildren(element);
 }
 
+function comparison(a,b) {
+  if (a === null || b === null) return "Unavailable";
+  if (a === 0) return "No % baseline";
+  if (a === b) return "Unchanged";
+  return (b > a ? "Up " : "Down ") + (100*Math.abs(b-a)/a).toLocaleString("en-CA",{maximumFractionDigits:2,minimumFractionDigits:1}) + "%";
+}
+
+function link(rows,start,end,index) {
+  const params = new URLSearchParams();
+  rows.forEach((row,i) => {
+    params.set(i ? "group2" : "group", row.group);
+    params.set(i ? "label2" : "label", row.label);
+  });
+  if (start) params.set("from",start);
+  if (end) params.set("to",end);
+  if (index) params.set("index","1");
+  return "?" + params + "#chart-title";
+}
+
+function summarize() {
+  const box = get("summary");
+  box.replaceChildren();
+  const [first,last] = [range[0],range.at(-1)];
+  get("permalink").hidden = !range.length;
+  if (!range.length) return;
+  get("permalink").href = link(selection,data.months[first],data.months[last],chartIndex);
+  if (first === last) return;
+  box.append(node("small",monthName(data.months[first])+" → "+monthName(data.months[last])+" · Original values"));
+  for (const row of compare) {
+    const a = row.values[first], b = row.values[last];
+    const p = node("p",row.label+" · "+format(a,row.unit)+" → "+format(b,row.unit)+" · ");
+    p.append(node("strong",comparison(a,b)));
+    box.append(p);
+  }
+}
+
+function readLink() {
+  const p = new URLSearchParams(location.search);
+  const missing = [];
+  for (const [suffix,control] of [["",ui.first],["2",ui.second]]) {
+    if (!p.has("label"+suffix)) continue;
+    const row = data.series.find(s => s.group === p.get("group"+suffix) && s.label === p.get("label"+suffix));
+    if (row) control.value = row.id;
+    else missing.push(p.get("label"+suffix));
+  }
+  for (const key of ["from","to"]) {
+    if (!p.has(key)) continue;
+    const i = data.months.indexOf(p.get(key));
+    if (i >= 0) ui[key].value = i;
+    else missing.push(p.get(key));
+  }
+  ui.index.checked = p.get("index") === "1";
+  if (missing.length) get("link-warning").textContent = "This rolling report no longer includes part of the link ("+missing.join(", ")+"). Check the replacement selections below.";
+}
+
+function rank() {
+  const end = get("end").value;
+  const date = new Date(end+"-01T00:00:00Z");
+  date.setUTCMonth(date.getUTCMonth()-Number(get("lag").value));
+  const start = date.toISOString().slice(0,7);
+  const i = data.months.indexOf(start), j = data.months.indexOf(end);
+  const sort = get("sort").value;
+  const rows = data.series.filter(s => s.group === get("group").value && numUnits.includes(s.unit)).map(row => {
+    const a = row.values[i] ?? null, b = row.values[j];
+    const delta = a === null || b === null ? null : b-a;
+    const pct = delta !== null && a > 0 ? delta/a : null;
+    const score = sort === "value" ? b : ["rise","fall"].includes(sort) ? pct : delta;
+    return {row,a,b,delta,score};
+  });
+  const direction = ["loss","fall"].includes(sort) ? 1 : -1;
+  rows.sort((x,y) => (x.score === null)-(y.score === null) || direction*(x.score-y.score));
+  get("coverage").textContent = (i < 0 ? "The earlier month is outside this snapshot. Choose a later end month. " : "") +
+    rows.filter(r => r.delta !== null).length+" of "+rows.length+" numeric rows have both values. Relative change needs a positive starting value. Unavailable rankings appear last." +
+    (get("group").value === "Monthly metrics" ? " This group mixes counts and seconds. Compare units before interpreting the order." : "");
+  const table = node("table"), head = table.createTHead().insertRow();
+  for (const text of ["Open chart",monthName(start),monthName(end),"Difference","Relative change"]) head.append(node("th",text));
+  const body = table.createTBody();
+  for (const {row,a,b,delta} of rows) {
+    const tr = body.insertRow(), anchor = node("a",row.label);
+    anchor.href = link([row],i < 0 ? null : start,end,false);
+    tr.insertCell().append(anchor);
+    for (const text of [format(a,row.unit),format(b,row.unit),format(delta,row.unit),comparison(a,b)]) tr.insertCell().textContent = text;
+  }
+  get("ranking").replaceChildren(table);
+}
+
+function setupRanking() {
+  const groups = new Set(data.series.filter(s => numUnits.includes(s.unit)).map(s => s.group));
+  for (const group of groups) get("group").add(new Option(group,group));
+  const os = [...groups].find(g => g.startsWith("Operating System"));
+  if (os) get("group").value = os;
+  for (const m of [...data.months].reverse()) get("end").add(new Option(monthName(m),m));
+  for (const key of ["group","end","lag","sort"]) get(key).addEventListener("change",rank);
+  rank();
+}
+
 function redraw() {
   range = dateRange();
   const first = data.series.find(row => String(row.id) === ui.first.value);
@@ -162,6 +258,7 @@ function redraw() {
     }
   }
   ui["range-note"].textContent = notes.join(" ");
+  summarize();
   ui.legend.replaceChildren(...compare.map((series,i) => node("span",label(series),"legend"+(i ? " two" : ""))));
   ui.cursor.max = Math.max(0,range.length-1);
   ui.cursor.disabled = range.length < 2;
@@ -260,7 +357,10 @@ async function load() {
   }
   ui["load-state"].hidden = true;
   get("workspace").hidden = false;
+  readLink();
+  setupRanking();
   redraw();
+  if (["#chart-title","#changes"].includes(location.hash)) get(location.hash.slice(1)).scrollIntoView();
   renderCatalogue();
   saveEvents();
 }

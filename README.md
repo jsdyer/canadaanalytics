@@ -1,12 +1,20 @@
 # Canada.ca Pulse
 
 <!-- coolcode:guide -->
-Choose series and a date range, inspect monthly values, and optionally index each series to its first positive observation. Locally saved annotations can mark a service change; matching timing does not establish why traffic changed.
+Start with a trend such as GNU/Linux visits. Compare the same month a year apart, then check whether the two full years tell a similar story. Open the chart to compare with total traffic, or rank changes by device, referral or location. Share a comparison link or download the monthly values. Counts describe recorded activity on Canada.ca. A visit can repeat, and the report cannot tell us why a number changed.
 <!-- /coolcode:guide -->
 
 A browser-only dashboard for Employment and Social Development Canada's [Canada.ca analytics monthly report](https://open.canada.ca/data/en/dataset/477da0bc-a3f8-4054-b7be-3a27a575f413), published at <https://coolcode.ca/canadaanalytics/> when GitHub Pages deployment succeeds.
 
 Compare published numeric series over any portion of the rolling window, inspect the exact source values for each month, or export the comparison as a CSV. An optional index uses the first positive value in range as the baseline (100) for each series. Text and mixed-type source rows are available as monthly values. The app leaves gaps for missing values. Mark service changes on the chart using annotations saved locally in your browser. A marker shows timing and does not establish causation.
+
+## Trend pages and links
+
+Each build refreshes [the trend directory](https://coolcode.ca/canadaanalytics/trends/), its individual pages, the sitemap and a [JSON feed](https://coolcode.ca/canadaanalytics/data/facts.json). The feed includes dated text, exact inputs, source links, limits and chart links. The stories are selected topics, so inclusion does not depend on the direction of change. Each full-year comparison sums two adjacent 12-month windows ending in the latest month and the same month one year earlier. Any missing month suppresses that total. Only additive counts qualify. Do not sum monthly unique visitors.
+
+Use the comparison link above the chart to preserve exact report group and label pairs, dates and index mode. For example, [compare Linux with all visits](https://coolcode.ca/canadaanalytics/?group=Operating+System+Type+-+Top+15+%C2%B7+Visits&label=GNU%2FLinux&group2=Monthly+metrics&label2=Visits&index=1#chart-title). Optional `from` and `to` parameters take YYYY-MM. Links can outlive the rolling report. The dashboard flags unavailable selections. The [change explorer](https://coolcode.ca/canadaanalytics/#changes) ranks published rows within a group. It cannot recover items omitted from a top list.
+
+Run `python3 -m unittest discover -s tests` to check calendar windows, missing values and generated pages.
 
 ## Build
 
