@@ -8,13 +8,15 @@ A browser-only dashboard for Employment and Social Development Canada's [Canada.
 
 Compare published numeric series over any portion of the rolling window, inspect the exact source values for each month, or export the comparison as a CSV. An optional index uses the first positive value in range as the baseline (100) for each series. Text and mixed-type source rows are available as monthly values. The app leaves gaps for missing values. Mark service changes on the chart using annotations saved locally in your browser. A marker shows timing and does not establish causation.
 
+The monthly charts use a solid blue line for the first measure and a dashed red line for the comparison. The values table below the chart gives the numbers for each month. Update the report colours in `web/style.css` and the corresponding SVG strokes in `web/app.js`.
+
 ## Trend pages and links
 
 Each build refreshes [the trend directory](https://coolcode.ca/canadaanalytics/trends/), its individual pages, the sitemap and a [JSON feed](https://coolcode.ca/canadaanalytics/data/facts.json). The feed includes dated text, exact inputs, source links, limits and chart links. The stories are selected topics, so inclusion does not depend on the direction of change. Each full-year comparison sums two adjacent 12-month windows ending in the latest month and the same month one year earlier. Any missing month suppresses that total. Only additive counts qualify. Do not sum monthly unique visitors.
 
 Use the comparison link above the chart to preserve exact report group and label pairs, dates and index mode. For example, [compare Linux with all visits](https://coolcode.ca/canadaanalytics/?group=Operating+System+Type+-+Top+15+%C2%B7+Visits&label=GNU%2FLinux&group2=Monthly+metrics&label2=Visits&index=1#chart-title). Optional `from` and `to` parameters take YYYY-MM. Links can outlive the rolling report. The dashboard flags unavailable selections. The [change explorer](https://coolcode.ca/canadaanalytics/#changes) ranks published rows within a group. It cannot recover items omitted from a top list.
 
-Run `python3 -m unittest discover -s tests` to check calendar windows, missing values and generated pages.
+Run `python3 -m unittest discover -s tests` to check calendar windows, missing values and generated pages. With Playwright and Chromium installed, run `python3 tests/browser_design.py` after building to check mobile and desktop charts.
 
 ## Build
 

@@ -5,7 +5,7 @@ const ns = "http://www.w3.org/2000/svg";
 const nf = new Intl.NumberFormat("en-CA", {maximumFractionDigits:2});
 const monthFormat = new Intl.DateTimeFormat("en-CA",{month:"short",year:"numeric",timeZone:"UTC"});
 const monthName = value => monthFormat.format(new Date(value + "-01T00:00:00Z"));
-const colors = ["#296549","#9b4a14"];
+const colors = ["#154a83","#a32237"];
 const chart = {left:76,right:770,top:18,bottom:274};
 const numUnits = ["number","percent","seconds"];
 let data, range, selection, compare, rowsToShow = 45, chartIndex = false;
@@ -48,7 +48,7 @@ function dateRange() {
 function draw() {
   ui.plot.replaceChildren();
   if (!range.length) {
-    svg("text",{x:40,y:100,fill:"#334235"},"Start month must come before end month.");
+    svg("text",{x:40,y:100,fill:"#331f34"},"Start month must come before end month.");
     return;
   }
   const lines = compare.map(series => {
@@ -59,7 +59,7 @@ function draw() {
   });
   const values = lines.flat().filter(v => v !== null);
   if (!values.length) {
-    svg("text",{x:40,y:100,fill:"#334235"},"No numeric values in this range. See the monthly values below.");
+    svg("text",{x:40,y:100,fill:"#331f34"},"No numeric values in this range. See the monthly values below.");
     return;
   }
   let low = Math.min(...values), high = Math.max(...values);
@@ -67,22 +67,22 @@ function draw() {
   else { const extra = (high-low)*.07; low -= extra; high += extra; }
   const x = i => range.length === 1 ? (chart.left + chart.right)/2 : chart.left + i*(chart.right-chart.left)/(range.length-1);
   const y = v => chart.bottom - (v-low)*(chart.bottom-chart.top)/(high-low);
-  if (chartIndex) svg("text",{x:chart.left,y:14,fill:"#455544","font-size":10},"INDEX (=100 AT BASELINE)");
+  if (chartIndex) svg("text",{x:chart.left,y:14,fill:"#503846","font-size":10},"INDEX (=100 AT BASELINE)");
   for (let i = 0; i <= 4; i++) {
     const tick = low + (high-low)*i/4;
-    svg("line",{x1:chart.left,y1:y(tick),x2:chart.right,y2:y(tick),stroke:"#b7bfaa"});
+    svg("line",{x1:chart.left,y1:y(tick),x2:chart.right,y2:y(tick),stroke:"#c3a197"});
     const compact = new Intl.NumberFormat("en-CA",{notation: Math.abs(tick) >= 10000 ? "compact" : "standard",maximumFractionDigits:2});
     const unit = !chartIndex && compare[0]?.unit === "percent" ? "%" : !chartIndex && compare[0]?.unit === "seconds" ? " s" : "";
-    svg("text",{x:chart.left-7,y:y(tick)+4,"text-anchor":"end",fill:"#455544","font-size":12}, compact.format(tick)+unit);
+    svg("text",{x:chart.left-7,y:y(tick)+4,"text-anchor":"end",fill:"#503846","font-size":12}, compact.format(tick)+unit);
   }
   const skip = Math.max(1,Math.ceil(range.length/6));
   range.forEach((month,i) => {
     if (i % skip === 0 || (i === range.length-1 && i % skip > skip*.55)) {
-      svg("text",{x:x(i),y:298,"text-anchor":"middle",fill:"#455544","font-size":12},monthName(data.months[month]));
+      svg("text",{x:x(i),y:298,"text-anchor":"middle",fill:"#503846","font-size":12},monthName(data.months[month]));
     }
     const markers = marks.filter(mark => mark.month === data.months[month]);
     if (markers.length) {
-      const line = svg("line",{x1:x(i),y1:chart.top,x2:x(i),y2:chart.bottom,stroke:"#716794","stroke-width":2,"stroke-dasharray":"5 4"});
+      const line = svg("line",{x1:x(i),y1:chart.top,x2:x(i),y2:chart.bottom,stroke:"#604782","stroke-width":2,"stroke-dasharray":"5 4"});
       const title = document.createElementNS(ns,"title");
       title.textContent = markers.map(mark => mark.title).join("; ");
       line.append(title);
@@ -95,14 +95,14 @@ function draw() {
       path += `${open ? "L" : "M"}${x(i)} ${y(value)}`;
       open = true;
     });
-    if (path) svg("path",{d:path,fill:"none",stroke:colors[seriesIndex],"stroke-width":3});
+    if (path) svg("path",{d:path,fill:"none",stroke:colors[seriesIndex],"stroke-width":3,"stroke-dasharray":seriesIndex?"8 5":"none"});
     line.forEach((value,i) => {
       if (value !== null) svg("circle",{cx:x(i),cy:y(value),r:2.8,fill:colors[seriesIndex]});
     });
   });
   const cursor = Number(ui.cursor.value);
   if (cursor < range.length) {
-    svg("line",{x1:x(cursor),y1:chart.top,x2:x(cursor),y2:chart.bottom,stroke:"#32463a","stroke-width":1,"pointer-events":"none"});
+    svg("line",{x1:x(cursor),y1:chart.top,x2:x(cursor),y2:chart.bottom,stroke:"#24122a","stroke-width":1,"pointer-events":"none"});
     lines.forEach((line,i) => {
       if (line[cursor] !== null) svg("circle",{cx:x(cursor),cy:y(line[cursor]),r:5,fill:colors[i],stroke:"#fff","stroke-width":2,"pointer-events":"none"});
     });

@@ -1,0 +1,49 @@
+"""Optional Playwright check against a built report, including its generated trends."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import os
+from playwright.sync_api import sync_playwright
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+def check():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=Path(__file__).resolve().parents[1]/"dist"))
+    Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}/"
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
+        for width in (320, 1200):
+            page = browser.new_page(viewport=dict(width=width,height=950))
+            page.route("**/assets/tool-metrics.js",lambda r:r.fulfill(body="",content_type="text/javascript"))
+            page.goto(base)
+            page.wait_for_selector("#plot path")
+            if os.getenv("CAPTURE"):
+                page.screenshot(path=str(Path(os.environ["CAPTURE"])/f"pulse{width}.png"))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.locator("#index").check()
+            first=page.locator("#first").input_value()
+            choices=page.locator("#second option").evaluate_all("opts=>opts.filter(o=>o.text.includes('Visits')).map(o=>o.value)")
+            page.locator("#second").select_option(next(v for v in choices if v!=first))
+            assert page.locator("#plot path").last.get_attribute("stroke-dasharray")=="8 5"
+            assert page.locator("#plot path").first.get_attribute("stroke-dasharray")=="none"
+            before=page.inner_text("#focus")
+            page.locator("#cursor").press("Home")
+            if page.inner_text("#focus")==before:
+                page.locator("#cursor").press("End")
+            assert page.inner_text("#focus")!=before
+            page.locator("#values summary").click()
+            page.locator("#table tr").first.wait_for(timeout=3000)
+            assert page.locator("#table tr").count()>1
+            page.goto(base+"trends/")
+            page.locator("a.story").first.click()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.close()
+        browser.close()
+    server.shutdown()
+
+if __name__=="__main__":
+    check()
