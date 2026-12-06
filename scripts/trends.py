@@ -1,5 +1,6 @@
 """Publish selected count series and reproducible comparisons alongside the dashboard."""
 import json
+from visits import visit_page
 from datetime import datetime
 from html import escape as esc
 from urllib.parse import urlencode
@@ -104,14 +105,16 @@ def publish(stage, data):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} · Canada.ca Pulse</title>
 <meta name="description" content="{esc(desc)}"><link rel="canonical" href="{BASE+path}">
 <meta property="og:title" content="{esc(title)} · Canada.ca Pulse"><meta property="og:description" content="{esc(desc)}">
+<link rel="icon" type="image/svg+xml" href="{root}pulse.svg">
 <meta property="og:url" content="{BASE+path}"><link rel="stylesheet" href="{root}style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body>
 <header class="hero"><div class="wrap"><nav class="mast"><a href="{root}">Canada.ca Pulse</a>
 <a href="{root}trends/">All trends</a><a href="{root}#changes">Explore changes</a></nav>
-<div class="intro"><p class="kicker">CANADA.CA TRAFFIC · {name(start)} – {name(end)}</p>
+<div class="intro"><p class="kicker"><img class="pulse-mark" alt="" width="42" height="42" src="{root}pulse.svg">CANADA.CA TRAFFIC · {name(start)} – {name(end)}</p>
 <h1>{esc(title)}</h1><p>{esc(desc)}</p></div></div></header>
 <main class="wrap stories">{body}{source}</main>{footer}""", encoding="utf-8")
 
+    visit_page(page, months, rows)
     for slug, title, group, label, note in TOPICS:
         values = rows.get((group, label), {})
         a, b = values.get(prior), values.get(end)
@@ -145,6 +148,7 @@ def publish(stage, data):
             ({change(visits[prior],visits[end]).lower()}). Categories can overlap.</p>"""
         table = "".join(f"<tr><th scope='row'>{name(m)}</th><td>{count(values.get(m))}</td><td>{change(values.get(earlier(m,12)),values.get(m))}</td></tr>" for m in months)
         page(path,title,text,f"""<section class="panel"><h2>What the numbers count</h2><p>{note}</p>{context}
+        <p><a href="../../visits-vs-page-views/">When does a second visit start? Try the visit clock.</a></p>
         <a class="jump" href="../../{esc(chart)}">Explore the interactive chart →</a></section>
         <section class="panel"><h2>Does the change hold over a full year?</h2>
         <p>{name(earlier(prior,11))} – {name(prior)} &nbsp; <b>{count(ta)}</b></p>
@@ -158,8 +162,9 @@ def publish(stage, data):
     def grid(items):
         return '<div class="stories-grid">' + ''.join(items) + '</div>'
     page("trends/", "What changed on Canada.ca?", hint,
-         grid(cards).replace('href="trends/', 'href="./') + '<p><a href="../#changes">Explore every published numeric group →</a></p>')
+         grid(cards).replace('href="trends/', 'href="./') + '<p><a href="../visits-vs-page-views/">Compare visits, unique visitors and page views</a></p><p><a href="../#changes">Explore every published numeric group →</a></p>')
     highlights = f"""<section class="highlights"><h2>What changed on Canada.ca?</h2><p>{hint}</p>{grid(cards[:3])}
+    <p><a href="./visits-vs-page-views/">One person, three pages. How many visits? Try the visit clock →</a></p>
     <nav><a href="./trends/">Browse all trend stories →</a> &nbsp; <a href="#changes">Find the biggest changes ↓</a> &nbsp; <a href="#chart-title">Compare two measures ↓</a></nav></section>"""
     entry.write_text(template.replace("<!-- highlights -->", highlights), encoding="utf-8")
     (stage / "data/facts.json").write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")

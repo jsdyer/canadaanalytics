@@ -38,5 +38,14 @@ class Trends(unittest.TestCase):
             self.assertEqual(parse_qs(urlsplit(fact["chart"]).query)["label"], ["GNU/Linux"])
             self.assertIn("2.00", (stage / "trends/linux/index.html").read_text())
             self.assertIn("trends/linux/", (stage / "index.html").read_text())
+            clock = stage / "visits-vs-page-views/index.html"
+            self.assertIn("lacks a usable pair", clock.read_text())
+            data["series"].append(dict(group=t.MONTH,label="Page Views",values=[None]*22+[0,471],unit="number"))
+            t.publish(stage,data)
+            self.assertIn("4.71 views per visit", clock.read_text())
+            self.assertIn("<td>0.00</td>", clock.read_text())
+            data["series"][1]["values"][-1] = 0
+            t.publish(stage,data)
+            self.assertIn("lacks a usable pair", clock.read_text())
             for loc in ElementTree.parse(stage / "sitemap.xml").findall(".//{*}loc"):
                 self.assertTrue((stage / loc.text.removeprefix(t.BASE) / "index.html").exists())

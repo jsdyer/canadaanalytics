@@ -10,6 +10,24 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def check_clock(page, base):
+    page.goto(base)
+    page.locator('a[href="./visits-vs-page-views/"]').click()
+    assert page.locator('link[rel="icon"]').get_attribute("href") == "../pulse.svg"
+    assert "1 visit ·" in page.inner_text("#totals")
+    page.locator('[data-gap="31"]').click()
+    assert "2 visits ·" in page.inner_text("#totals")
+    assert "09:36" in page.inner_text("#return")
+    page.locator('[data-gap="60"]').click()
+    assert "10:05" in page.inner_text("#return")
+    page.locator('[data-gap="29"]').click()
+    assert "Visit 1" in page.inner_text("#return")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator(".jump").click()
+    page.wait_for_selector("#plot path")
+    assert "Page Views" in page.locator("#second option:checked").inner_text()
+
+
 def check():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=Path(__file__).resolve().parents[1]/"dist"))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -41,6 +59,7 @@ def check():
             page.goto(base+"trends/")
             page.locator("a.story").first.click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            check_clock(page,base)
             page.close()
         browser.close()
     server.shutdown()

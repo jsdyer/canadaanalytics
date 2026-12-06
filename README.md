@@ -2,7 +2,12 @@
 
 <!-- coolcode:guide -->
 Start with a trend such as GNU/Linux visits. Compare the same month a year apart, then check whether the two full years tell a similar story. Open the chart to compare with total traffic, or rank changes by device, referral or location. Share a comparison link or download the monthly values. Counts describe recorded activity on Canada.ca. A visit can repeat, and the report cannot tell us why a number changed.
+Try the visit clock. Pause for 29 minutes and then 31 minutes between the same two pages. See why one open tab can contribute two visits, then compare real monthly page views per visit.
 <!-- /coolcode:guide -->
+
+## Visit clock
+
+[Compare visits and page views](https://coolcode.ca/canadaanalytics/visits-vs-page-views/). Each build divides same-month page views by positive visits, with missing values left unavailable. The passport example uses the default inactivity rule and makes no claim about individual government report settings. Recheck [Adobe’s definition](https://experienceleague.adobe.com/en/docs/analytics/components/metrics/visits) and [Canada.ca’s privacy notice](https://www.canada.ca/en/transparency/privacy.html) if the provider or definitions change. Last reviewed 6 December 2026. Keep scripts/visits.py and web/visits.js in step.
 
 A browser-only dashboard for Employment and Social Development Canada's [Canada.ca analytics monthly report](https://open.canada.ca/data/en/dataset/477da0bc-a3f8-4054-b7be-3a27a575f413), published at <https://coolcode.ca/canadaanalytics/> when GitHub Pages deployment succeeds.
 

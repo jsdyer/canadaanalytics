@@ -57,3 +57,16 @@
  .hero a,.intro p,.intro .kicker,.metrics span,footer a{color:black}
  .story,.chart-panel{break-inside:avoid}
 }
+
+.pulse-mark{display:inline-block;vertical-align:middle;margin-right:.5rem;border-radius:9px;border:1px solid #d49699}
+.clock p,.stories .panel>p{max-width:76ch}
+.clock button{margin:.15rem;padding:.55rem .8rem;min-height:44px;border:1px solid var(--wine);background:#fff7e6;color:var(--wine)}
+.clock button[aria-pressed=true]{background:var(--wine);color:white;text-decoration:underline;text-underline-offset:.25rem}
+.stops{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
+.stops li{background:#154a83;color:white;padding:1rem;border-top:5px solid #102e55}
+.stops b{display:block;font-variant-numeric:tabular-nums}
+.stops .separate{background:var(--wine);border-color:var(--signal)}
+#totals{font:700 1.35rem/1.3 Georgia,serif}
+.clock+.panel .table{max-height:29rem;margin-top:1rem}
+.clock+.panel caption{text-align:left;padding:.6rem 0}
+@media(max-width:650px){.stops{grid-template-columns:1fr}.stops li{padding:.6rem}}
