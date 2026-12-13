@@ -3,6 +3,7 @@
 <!-- coolcode:guide -->
 Start with a trend such as GNU/Linux visits. Compare the same month a year apart, then check whether the two full years tell a similar story. Open the chart to compare with total traffic, or rank changes by device, referral or location. Share a comparison link or download the monthly values. Counts describe recorded activity on Canada.ca. A visit can repeat, and the report cannot tell us why a number changed.
 Try the visit clock. Pause for 29 minutes and then 31 minutes between the same two pages. See why one open tab can contribute two visits, then compare real monthly page views per visit.
+Open **Canada & US** to compare how people reached government sites in 2025. Switch between device and software views and choose a US department.
 <!-- /coolcode:guide -->
 
 ## Visit clock
@@ -41,3 +42,11 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Government traffic in 2025
+
+[US and Canadian traffic](https://coolcode.ca/canadaanalytics/?view=international) preserves a fixed set of reporting months. Canada.ca is one portal. The US Digital Analytics Program covers participating sites, with a separate agency selector. US device and OS counts are category-level GA4 active users and can overlap. Canadian categories use all monthly visits as their denominator. The plots compare how the shares change across time. Their levels and annual channel classifications are not equivalent.
+
+Sources are the [Canadian monthly report](https://open.canada.ca/data/en/dataset/477da0bc-a3f8-4054-b7be-3a27a575f413) under OGL Canada and [GSA Digital Analytics Program downloads](https://analytics.usa.gov/data/) saved in December 2026. We use only rows labelled January–December 2025 in the device and OS files. Some exports include an extra partial December 2024, excluded explicitly. The channel totals are the US previous-calendar-year release as supplied, including its date-boundary and filtering limitations.
+
+To regenerate from matching reports, put the Canadian English CSV in a working folder as ca.csv. For each prefix in scripts/dap-sites.json save https://analytics.usa.gov/data/PREFIX/REPORT-previous-year.csv as us25/PREFIX_REPORT.csv with REPORT equal to devices, os and top-session-channel-group. Run `python scripts/compare.py WORK_FOLDER`, then `python -m unittest discover -s tests` and the normal build. Publisher URLs roll forward. Keep the saved aggregate edition when adding other years and retain source labels. The daily Canadian release runs independently.

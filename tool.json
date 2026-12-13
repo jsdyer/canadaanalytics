@@ -1,7 +1,7 @@
 {
   "id": "canadaanalytics",
   "title": "Canada.ca Pulse",
-  "description": "Explore Canada.ca traffic trends, compare Linux and other operating systems, and rank changes in referrals, locations and page views.",
+  "description": "Explore Canada.ca traffic and compare Canadian and US government website use by device, operating system and referral channel in 2025.",
   "category": "explorers",
   "tags": [
     "government",
@@ -15,7 +15,12 @@
     "referrals",
     "website usage",
     "devices",
-    "ChatGPT"
+    "ChatGPT",
+    "US government",
+    "website traffic comparison",
+    "GSA",
+    "devices",
+    "digital analytics program"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/canadaanalytics/",
@@ -24,7 +29,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Employment and Social Development Canada publishes monthly measures of Canada.ca usage and services.",
+    "detail": "Employment and Social Development Canada publishes monthly measures of Canada.ca usage and services. The 2025 comparison pairs saved ESDC and US GSA reports.",
     "cadence": "Daily",
     "probes": [
       {
