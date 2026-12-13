@@ -3,7 +3,7 @@
 <!-- coolcode:guide -->
 Start with a trend such as GNU/Linux visits. Compare the same month a year apart, then check whether the two full years tell a similar story. Open the chart to compare with total traffic, or rank changes by device, referral or location. Share a comparison link or download the monthly values. Counts describe recorded activity on Canada.ca. A visit can repeat, and the report cannot tell us why a number changed.
 Try the visit clock. Pause for 29 minutes and then 31 minutes between the same two pages. See why one open tab can contribute two visits, then compare real monthly page views per visit.
-Open **Canada & US** to compare how people reached government sites in 2025. Switch between device and software views and choose a US department.
+Open Canada & US to compare how people reached government sites in 2025. Switch between device and software views and choose a US department.
 <!-- /coolcode:guide -->
 
 ## Visit clock
