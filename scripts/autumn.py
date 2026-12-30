@@ -105,6 +105,8 @@ def comparison(path=SAVED):
     <a href="https://experienceleague.adobe.com/en/docs/analytics/components/dimensions/referrer-type">Adobe explains</a>
     that ChatGPT can open a link without a browser referrer. A URL tag such as <code>utm_source=chatgpt.com</code>
     can survive while the visit appears under Typed/Bookmarked. The public files cannot tell us how often this happened.</p>
+    <p>Field Notes · <a href="https://coolcode.ca/field-notes/where-did-chatgpt-referrals-go/">Where did the ChatGPT referrals go?</a>
+    Compare the Canada.ca figures with daily referral trends from Cloudflare Radar.</p>
     <details class="ref-method"><summary>Why the two downloads matter</summary>
     <p>The December 2026 release gives the same chatgpt.com counts in both files. Only the French-labelled file
     includes Conversational AI tools under Referrer Type. It covers multiple services. A visit can appear in more than one category,

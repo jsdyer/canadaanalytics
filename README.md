@@ -19,6 +19,8 @@ The monthly charts use a solid blue line for the first measure and a dashed red 
 
 ## Autumn 2026 referring domains
 
+[Where did the ChatGPT referrals go?](https://coolcode.ca/field-notes/where-did-chatgpt-referrals-go/) compares the Canada.ca counts with daily referral shares from Cloudflare Radar. The Field Note keeps both sources separate. Its permanent link lives in `scripts/autumn.py`.
+
 [Compare the September to November declines](https://coolcode.ca/canadaanalytics/trends/chatgpt/#referrers). The dated study uses the December release of both CSVs, retrieved on December 30, 2026. It remains separate from the rolling English chart. Use the referring domain rows of the English file for the ranking. Exclude Typed/Bookmarked and compute (November − September) / September for each named row. Rank each month by counting strictly larger counts plus one. Visits can overlap across dimensions.
 
 The French file alone has Conversational AI tools in Referrer Type. The two exports spell the language portal differently. Three named rows also differ by one visit in November. The saved CSV retains both sets of counts and labels. To reproduce, save the two November-ending reports linked on the page and run `python3 scripts/autumn.py english.csv french.csv`. Verify the diff in `web/referrals-2026.csv` and review the notes before publishing any revision. Do not reuse this dated file for another edition. The ordinary daily build only downloads the English rolling report. No new collection or storage of visitor data is involved.

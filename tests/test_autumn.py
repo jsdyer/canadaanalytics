@@ -25,6 +25,7 @@ class Referrals(unittest.TestCase):
         self.assertEqual(body.count('data-values='),99)
         self.assertIn('77,125',body)
         self.assertIn('15 to 37 to 81',body)
+        self.assertEqual(body.count('href="https://coolcode.ca/field-notes/where-did-chatgpt-referrals-go/"'), 1)
 
     def test_section_calendar_and_gaps(self):
         with tempfile.TemporaryDirectory() as tmp:
