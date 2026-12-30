@@ -1,6 +1,7 @@
 """Publish selected count series and reproducible comparisons alongside the dashboard."""
 import json
 from visits import visit_page
+from autumn import comparison
 from datetime import datetime
 from html import escape as esc
 from urllib.parse import urlencode
@@ -167,7 +168,8 @@ def publish(stage, data):
             and {100*b/visits[end]:.2f} in {name(end)}. Total visits went from {count(visits[prior])} to {count(visits[end])}
             ({change(visits[prior],visits[end]).lower()}). Categories can overlap.</p>"""
         table = "".join(f"<tr><th scope='row'>{name(m)}</th><td>{count(values.get(m))}</td><td>{change(values.get(earlier(m,12)),values.get(m))}</td></tr>" for m in months)
-        page(path,title,text,f"""<section class="panel"><h2>What the numbers count</h2><p>{note}</p>{context}
+        study = comparison() if slug == 'chatgpt' else ''
+        page(path,title,text,f"""{study}<section class="panel"><h2>What the numbers count</h2><p>{note}</p>{context}
         <p><a href="../../visits-vs-page-views/">When does a second visit start? Try the visit clock.</a></p>
         <a class="jump" href="../../{esc(chart)}">Explore the interactive chart →</a></section>
         {referral_comparison(values, visits) if slug == "chatgpt" else ""}

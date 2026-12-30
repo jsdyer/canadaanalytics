@@ -34,7 +34,7 @@ def check():
     base = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
-        for width in (320, 1200):
+        for width in (320, 390, 1200):
             page = browser.new_page(viewport=dict(width=width,height=950))
             page.route("**/assets/tool-metrics.js",lambda r:r.fulfill(body="",content_type="text/javascript"))
             page.goto(base)
@@ -60,6 +60,24 @@ def check():
             page.locator("a.story").first.click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.goto(base+"trends/chatgpt/")
+            if page.locator("#referrers").count():
+                first=page.locator("#ref-rows tr:visible th").first
+                assert first.inner_text()=="chatgpt.com"
+                page.select_option("#ref-order","loss")
+                assert first.inner_text()=="google.com"
+                page.fill("#ref-search","census.gc.ca")
+                assert first.inner_text()=="census.gc.ca"
+                page.select_option("#ref-min","10000")
+                assert "No matches" in page.inner_text("#ref-count")
+                page.fill("#ref-search","bing.com")
+                assert first.inner_text()=="bing.com"
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                if os.getenv("CAPTURE"):
+                    page.locator('#referrers').screenshot(path=str(Path(os.environ['CAPTURE'])/f"ref{width}.png"))
+                first.locator("a").click()
+                page.wait_for_selector("#plot path")
+                assert "bing.com" in page.inner_text("#first option:checked")
+                page.goto(base+"trends/chatgpt/")
             if page.locator("#autumn-2026").count():
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.locator("#autumn-2026 a").click()
