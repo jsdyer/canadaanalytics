@@ -49,3 +49,18 @@ class Trends(unittest.TestCase):
             self.assertIn("lacks a usable pair", clock.read_text())
             for loc in ElementTree.parse(stage / "sitemap.xml").findall(".//{*}loc"):
                 self.assertTrue((stage / loc.text.removeprefix(t.BASE) / "index.html").exists())
+
+    def test_chatgpt_comparison_follows_source_and_requires_all_six_counts(self):
+        row = {"2026-09": 100, "2026-10": 20, "2026-11": 0}
+        visits = {"2026-09": 1000, "2026-10": 1100, "2026-11": 1250}
+        html = t.referral_comparison(row, visits)
+        self.assertIn("Down 100.0%", html)
+        self.assertIn("Up 25.0%", html)
+        self.assertIn("from=2026-09&amp;to=2026-11", html)
+        row["2026-11"] = 150
+        self.assertIn("Up 50.0%", t.referral_comparison(row, visits))
+        row["2026-09"] = 0
+        self.assertIn("index=0", t.referral_comparison(row, visits))
+        self.assertEqual(t.referral_comparison(row, {**visits, "2026-10": None}), "")
+        del row["2026-09"]
+        self.assertEqual(t.referral_comparison(row, visits), "")

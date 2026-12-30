@@ -18,6 +18,8 @@ The monthly charts use a solid blue line for the first measure and a dashed red 
 
 ## Trend pages and links
 
+The [chatgpt.com trend](https://coolcode.ca/canadaanalytics/trends/chatgpt/) follows the published row in the top 100 referring domains. The report does not specify how the publisher handles redirects, campaign tags or missing referrers. The September–November 2026 comparison uses the current report for both this row and total visits. The build recalculates changes after revisions and omits the comparison if any of the six counts is missing.
+
 Each build refreshes [the trend directory](https://coolcode.ca/canadaanalytics/trends/), its individual pages, the sitemap and a [JSON feed](https://coolcode.ca/canadaanalytics/data/facts.json). The feed includes dated text, exact inputs, source links, limits and chart links. The stories are selected topics, so inclusion does not depend on the direction of change. Each full-year comparison sums two adjacent 12-month windows ending in the latest month and the same month one year earlier. Any missing month suppresses that total. Only additive counts qualify. Do not sum monthly unique visitors.
 
 Use the comparison link above the chart to preserve exact report group and label pairs, dates and index mode. For example, [compare Linux with all visits](https://coolcode.ca/canadaanalytics/?group=Operating+System+Type+-+Top+15+%C2%B7+Visits&label=GNU%2FLinux&group2=Monthly+metrics&label2=Visits&index=1#chart-title). Optional `from` and `to` parameters take YYYY-MM. Links can outlive the rolling report. The dashboard flags unavailable selections. The [change explorer](https://coolcode.ca/canadaanalytics/#changes) ranks published rows within a group. It cannot recover items omitted from a top list.

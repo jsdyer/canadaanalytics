@@ -14,7 +14,7 @@ MONTH = "Monthly metrics"
 # Only additive visit and event counts belong here. Unique visitors cannot be summed.
 TOPICS = [
     ("linux", "GNU/Linux visits", OS, "GNU/Linux", "The report groups visits by detected operating system. A change here cannot tell us how many people installed Linux."),
-    ("chatgpt", "Visits referred by chatgpt.com", DOMAIN, "chatgpt.com", "Only visits attributed to this exact domain appear here. Apps, redirects and privacy settings can hide or change a referral."),
+    ("chatgpt", "Visits listed under chatgpt.com", DOMAIN, "chatgpt.com", "These counts come from the chatgpt.com row in the top 100 referring domains. The report does not explain how it handles redirects, campaign tags or missing referrers. The figures alone cannot tell us how often people used ChatGPT to find Canada.ca."),
     ("mobile", "Mobile visits", DEVICE, "mobile", "Compare mobile and desktop visits on the same chart. One person can use both devices."),
     ("search", "Search engine referrals", REF, "Search Engines", "These visits arrived through a search engine. Searches made inside Canada.ca have a separate measure."),
     ("social", "Social network referrals", REF, "Social Networks", "The report groups incoming visits by referral type. It cannot show how many people saw a social post."),
@@ -62,6 +62,26 @@ def change(a, b):
 
 def count(v):
     return "Unavailable" if v is None else f"{v:,.0f}"
+
+
+def referral_comparison(values, visits):
+    """Recompute from the rolling report and retire the example when it rolls out."""
+    months = ("2026-09", "2026-10", "2026-11")
+    if any(series.get(m) is None for series in (values, visits) for m in months):
+        return ""
+    start, end = months[0], months[-1]
+    query = urlencode({"group": DOMAIN, "label": "chatgpt.com", "group2": MONTH,
+                       "label2": "Visits", "from": start, "to": end,
+                       "index": int(values[start] > 0 and visits[start] > 0)})
+    rows = "".join(f'<tr><th scope="row">{name(m)}</th><td>{count(values[m])}</td>'
+                   f'<td>{count(visits[m])}</td></tr>' for m in months)
+    return f"""<section class="panel" id="autumn-2026"><h2>September to November 2026</h2>
+    <div class="table"><table><thead><tr><th scope="col">Month</th><th scope="col">chatgpt.com row</th>
+    <th scope="col">Total Canada.ca visits</th></tr></thead><tbody>{rows}
+    <tr><th scope="row">September to November</th><td>{change(values[start],values[end])}</td>
+    <td>{change(visits[start],visits[end])}</td></tr></tbody></table></div>
+    <p>The report gives no reason for the pattern. It cannot tell us whether referral tracking changed during these months.</p>
+    <a href="../../?{esc(query)}#chart-title">Compare these three months on the chart →</a></section>"""
 
 
 def spark(values):
@@ -150,6 +170,7 @@ def publish(stage, data):
         page(path,title,text,f"""<section class="panel"><h2>What the numbers count</h2><p>{note}</p>{context}
         <p><a href="../../visits-vs-page-views/">When does a second visit start? Try the visit clock.</a></p>
         <a class="jump" href="../../{esc(chart)}">Explore the interactive chart →</a></section>
+        {referral_comparison(values, visits) if slug == "chatgpt" else ""}
         <section class="panel"><h2>Does the change hold over a full year?</h2>
         <p>{name(earlier(prior,11))} – {name(prior)} &nbsp; <b>{count(ta)}</b></p>
         <p>{name(earlier(end,11))} – {name(end)} &nbsp; <b>{count(tb)}</b></p>

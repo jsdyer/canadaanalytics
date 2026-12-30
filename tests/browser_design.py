@@ -59,6 +59,15 @@ def check():
             page.goto(base+"trends/")
             page.locator("a.story").first.click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.goto(base+"trends/chatgpt/")
+            if page.locator("#autumn-2026").count():
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.locator("#autumn-2026 a").click()
+                page.wait_for_selector("#plot path")
+                assert "chatgpt.com" in page.inner_text("#first option:checked")
+                assert page.inner_text("#second option:checked") == "Visits"
+                assert int(page.input_value("#to")) - int(page.input_value("#from")) == 2
+                assert not page.inner_text("#link-warning")
             check_clock(page,base)
             page.close()
         browser.close()
